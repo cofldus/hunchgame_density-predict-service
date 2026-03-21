@@ -159,8 +159,8 @@ class DatabaseManager:
         conn = self.get_connection()
         cursor = conn.cursor()
         
-        # 같은 장소 10분 내 중복 제보 방지
-        ten_min_ago = datetime.now() - timedelta(minutes=10)
+        # 같은 장소 10분 내 중복 제보 방지 (SQLite CURRENT_TIMESTAMP는 UTC 기준)
+        ten_min_ago = (datetime.utcnow() - timedelta(minutes=10)).strftime('%Y-%m-%d %H:%M:%S')
         cursor.execute('''
             SELECT id FROM user_reports
             WHERE user_id = ? AND lat = ? AND lng = ? AND timestamp > ?
@@ -186,8 +186,8 @@ class DatabaseManager:
         conn = self.get_connection()
         cursor = conn.cursor()
         
-        time_threshold = datetime.now() - timedelta(minutes=minutes)
-        
+        time_threshold = (datetime.utcnow() - timedelta(minutes=minutes)).strftime('%Y-%m-%d %H:%M:%S')
+
         cursor.execute('''
             SELECT * FROM user_reports
             WHERE ABS(lat - ?) < ? AND ABS(lng - ?) < ? AND timestamp > ?
@@ -219,8 +219,8 @@ class DatabaseManager:
         conn = self.get_connection()
         cursor = conn.cursor()
         
-        time_threshold = datetime.now() - timedelta(minutes=max_age_minutes)
-        
+        time_threshold = (datetime.utcnow() - timedelta(minutes=max_age_minutes)).strftime('%Y-%m-%d %H:%M:%S')
+
         cursor.execute('''
             SELECT * FROM congestion_cache
             WHERE place_id = ? AND timestamp > ?
@@ -236,8 +236,8 @@ class DatabaseManager:
         conn = self.get_connection()
         cursor = conn.cursor()
         
-        time_threshold = datetime.now() - timedelta(days=days)
-        
+        time_threshold = (datetime.utcnow() - timedelta(days=days)).strftime('%Y-%m-%d %H:%M:%S')
+
         cursor.execute('''
             DELETE FROM location_logs WHERE timestamp < ?
         ''', (time_threshold,))
